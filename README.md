@@ -1,84 +1,76 @@
-# financisto-to-ledger
+# financisto-to-zenmoney
 
-A utility to assist in converting [financisto](https://github.com/dsolonenko/financisto) backups into [ledger](https://github.com/ledger/ledger) data files.
+Конвертер бэкапов [Financisto](https://github.com/dsolonenko/financisto) (Android) в CSV-файл для импорта в [Дзен-мани (ZenMoney)](https://zenmoney.ru).
 
-## Install
+Основан на парсере [financisto-to-ledger](https://github.com/flaktack/financisto-to-ledger).
 
-```sh
-$ npm install -g financisto-to-ledger
-```
+## Требования
 
-## Usage
+- [Node.js](https://nodejs.org/) 14+ (проверено на 22.x)
+- npm
 
-To convert a file using the default settings:
-```sh
-$ financisto-to-ledger source.backup > output.ledger
-```
-
-The `prices.db`, `definitions.ledger` and `financisto.ledger` may be saved in a directory:
-```sh
-$ financisto-to-ledger source.backup output
-```
-
-## Options
+## Установка
 
 ```sh
-$ financisto-to-ledger --help
-usage: financisto-to-ledger [-h] [-v] [--unknown-expense UNKNOWNEXPENSE]
-                            [--unknown-payee UNKNOWNPAYEE]
-                            [--account-prefix ACCOUNTPREFIX]
-                            [--no-transactions | --transactions]
-                            [--no-accounts | --accounts]
-                            [--no-currencies | --currencies]
-                            [--no-payees | --payees]
-                            [--no-pricedb | --pricedb]
-                            [--no-projects | --projects]
-                            [--no-locations | --locations]
-                            [--no-lonlats | --lonlats]
-                            [--no-simplify | --simplify]
-                            [--no-debug | --debug]
-                            filename [output-dir]
-
-Financisto backup to ledger file format converter.
-
-Positional arguments:
-  filename              Financisto backup file
-  output-dir            Directory to save files to. Will create prices.db, 
-                        definitions.ledger and financisto.ledger in the 
-                        directory. (default: null)
-
-Optional arguments:
-  -h, --help            Show this help message and exit.
-  -v, --version         Show program's version number and exit.
-  --unknown-expense UNKNOWNEXPENSE
-                        Account for unspecified expenses, (default: 
-                        "Expenses:Unknown")
-  --unknown-payee UNKNOWNPAYEE
-                        Default payee where unspecified. (default: "Unknown")
-  --account-prefix ACCOUNTPREFIX
-                        Account prefix to use if the account name is not 
-                        hierarchical. (default: "Assets:")
-  --no-transactions
-  --transactions        Convert transactions. (default: true)
-  --no-accounts
-  --accounts            Add 'account ...' definitions. (default: true)
-  --no-currencies
-  --currencies          Add 'commodity ...' definitions. (default: true)
-  --no-payees
-  --payees              Add 'payee ...' definitions. (default: true)
-  --no-pricedb
-  --pricedb             Add 'P ...' exchange rates. (default: true)
-  --no-projects
-  --projects            Add Projects to postings as tags. (default: true)
-  --no-locations
-  --locations           Add Locations to postings as tags. (default: true)
-  --no-lonlats
-  --lonlats             Add longitude and latitude to postings as tags. 
-                        (default: false)
-  --no-simplify
-  --simplify            Simplify the file where possible to ease readability. 
-                        (default: false)
-  --no-debug
-  --debug               Add debug information to postings. (default: false)
+git clone https://github.com/<your-username>/financisto-to-zenmoney.git
+cd financisto-to-zenmoney
+npm install
 ```
+
+## Использование
+
+Положите файл бэкапа Financisto (`.backup`) в папку проекта или укажите путь к нему.
+
+**Сохранить в файл:**
+
+```sh
+node financisto-to-zenmoney.js my-backup.backup output.csv
+```
+
+**Вывести в консоль:**
+
+```sh
+node financisto-to-zenmoney.js my-backup.backup
+```
+
+## Формат CSV
+
+Генерируемый файл соответствует формату импорта ZenMoney (zenmoney.ru → Ещё → Импорт).
+
+| Колонка | Описание |
+|---|---|
+| `Дата` | Дата операции (`DD/MM/YYYY`) |
+| `Категория` | Категория из Financisto |
+| `Получатель` | Payee |
+| `Комментарий` | Заметка транзакции |
+| `Счёт` | Счёт расхода |
+| `Сумма (расход)` | Сумма расхода (положительное число) |
+| `Валюта (расход)` | Валюта счёта расхода |
+| `Счёт-получатель` | Счёт дохода / получатель перевода |
+| `Сумма (доход)` | Сумма дохода (положительное число) |
+| `Валюта (доход)` | Валюта счёта дохода |
+
+### Типы операций
+
+- **Расход** — заполнены `Счёт` и `Сумма (расход)`
+- **Доход** — заполнены `Счёт-получатель` и `Сумма (доход)`
+- **Перевод** — заполнены все четыре поля (оба счёта и обе суммы)
+- **Split-транзакции** — разворачиваются в отдельные строки
+
+## Перед импортом в ZenMoney
+
+1. Создайте все счета в ZenMoney с теми же названиями, что и в Financisto.
+2. На сайте zenmoney.ru перейдите в **Ещё → Импорт**, загрузите CSV.
+3. Назначьте колонки в соответствии с таблицей выше.
+4. Если файл содержит больше 2000 строк — разбейте на части.
+
+## Опции
+
+```
+--account-prefix   Префикс для счетов без иерархии (по умолчанию: "Assets:")
+```
+
+## Лицензия
+
+ISC
 

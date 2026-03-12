@@ -13,7 +13,8 @@
     "pad": "^1.0.2"
   },
   "bin": {
-    "financisto-to-ledger": "./financisto-to-ledger.js"
+    "financisto-to-ledger": "./financisto-to-ledger.js",
+    "financisto-to-zenmoney": "./financisto-to-zenmoney.js"
   },
   "devDependencies": {},
   "scripts": {
@@ -25,7 +26,8 @@
   },
   "keywords": [
     "financisto",
-    "ledger"
+    "ledger",
+    "zenmoney"
   ],
   "author": "Zsombor Welker <flaktack@welker.hu>",
   "license": "ISC",
